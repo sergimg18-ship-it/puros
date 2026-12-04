@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a1a10">
+<title>Quadern de puros</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puros">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,900,100,1;1,9..144,400,100,1&family=Courier+Prime:wght@700&family=Libre+Franklin:wght@600&display=swap">
+<style>
+/* L'entrada del quadern: la tapa d'una caixa de puros de caoba, amb el títol estampat en or.
+   Obre de seguida el Quadern de puros de Claude; si no hi ha connexió, ho diu i espera. */
+:root{color-scheme:dark;--or:#DDB868;--tinta:#F6EAD4;--suau:#E4D2B2;
+  --foil:linear-gradient(176deg,#F8E6AC 6%,#DDB868 36%,#B08433 58%,#EBD18C 80%,#C59C46 100%)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+  background:#492316 url("tex/caoba.webp") 50% 0/512px auto;color:var(--tinta);
+  font:400 1rem/1.5 "Libre Franklin","Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 45%,rgb(0 0 0 / .55) 100%)}
+.tapa{position:relative;width:min(100%,380px);padding:44px 28px 40px;text-align:center;display:grid;justify-items:center;gap:18px}
+.tapa::before{content:"";position:absolute;inset:0;border:2px solid var(--or);border-radius:18px;opacity:.75;
+  box-shadow:inset 0 0 0 6px rgb(0 0 0 / .18),inset 0 0 0 7px rgb(221 184 104 / .35)}
+.tapa::after{content:"";position:absolute;left:50%;top:50%;width:340px;height:340px;translate:-50% -50%;
+  background:url("tex/filigrana.webp") 50% 50%/contain no-repeat;opacity:.13;pointer-events:none;z-index:-1}
+.icona{width:104px;height:104px;border-radius:24px;box-shadow:0 0 0 1px rgb(221 184 104 / .5),0 14px 30px rgb(0 0 0 / .55)}
+h1{margin:0;font:900 2.6rem/1 "Fraunces","Iowan Old Style",Palatino,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;
+  letter-spacing:-.02em;text-wrap:balance;background:var(--foil);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgb(0 0 0 / .6)) drop-shadow(0 6px 12px rgb(0 0 0 / .35))}
+h1 em{font-style:italic;font-weight:400}
+.estat{margin:0;min-height:1.5em;font:700 .8125rem/1.5 "Courier Prime","Courier New",monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--suau)}
+.boto{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:52px;padding:.7em 1.5em;border-radius:999px;
+  border:1px solid #8E6A22;background:#D9B25F;color:#241808;font:600 1rem/1.2 "Libre Franklin",Arial,sans-serif;text-decoration:none;
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .38),0 2px 4px rgb(0 0 0 / .45),0 14px 28px -8px rgb(0 0 0 / .7);cursor:pointer}
+.boto:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
+.boto:active{transform:translateY(1px)}
+.nota{margin:0;max-width:30ch;font-size:.875rem;color:var(--suau)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+  .estat.obrint::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:punts 1.2s steps(4) infinite}
+  @keyframes punts{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+}
+</style>
+</head>
+<body>
+<main class="tapa">
+  <img class="icona" src="icon-192.png" alt="" width="104" height="104">
+  <h1>Quadern <em>de</em> puros</h1>
+  <p class="estat obrint" id="estat" role="status">Obrint el quadern</p>
+  <a class="boto" id="obre" href="https://claude.ai/artifact/MHJzNQqB21rUzAkGmrZXgi" hidden>Obre el quadern</a>
+  <p class="nota" id="nota" hidden>El quadern és a Claude: cal tenir la sessió iniciada en aquest navegador.</p>
+</main>
+<script>
+{
+  const QUADERN = "https://claude.ai/artifact/MHJzNQqB21rUzAkGmrZXgi";
+  const CLAU = "puros:obert";
+  const estat = document.getElementById("estat");
+  const boto = document.getElementById("obre");
+  const nota = document.getElementById("nota");
+  let senseXarxa = false;
+
+  function marca() { try { sessionStorage.setItem(CLAU, String(Date.now())); } catch (e) { /* sense memòria de sessió */ } }
+  function obre() { marca(); location.replace(QUADERN); }
+  function manual(text) {
+    estat.classList.remove("obrint");
+    estat.textContent = text;
+    boto.hidden = false;
+    nota.hidden = false;
+  }
+  function desconnectat() {
+    senseXarxa = true;
+    manual("Sense connexió");
+    boto.textContent = "Torna-ho a provar";
+    nota.textContent = "El quadern és a Claude i necessita internet. S'obrirà sol quan tornis a tenir connexió.";
+  }
+
+  boto.addEventListener("click", ev => {
+    if (senseXarxa && !navigator.onLine) { ev.preventDefault(); return; }
+    marca();
+  });
+  addEventListener("online", () => { if (senseXarxa) obre(); });
+  addEventListener("pageshow", ev => { if (ev.persisted) manual("Quadern de Claude"); });
+
+  // En obrir l'app, va directe al quadern. Si s'hi torna des del quadern (enrere o la creu), no hi rebota:
+  // mostra el botó per tornar-hi.
+  let recent = false;
+  try { recent = Date.now() - (Number(sessionStorage.getItem(CLAU)) || 0) < 10 * 60 * 1000; } catch (e) { /* res */ }
+  const nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  const tornada = nav && (nav.type === "back_forward" || nav.type === "reload");
+  if (!navigator.onLine) desconnectat();
+  else if (recent || tornada) manual("Quadern de Claude");
+  else setTimeout(obre, 300);
+
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
