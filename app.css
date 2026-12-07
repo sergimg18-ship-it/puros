@@ -11,3 +11,5 @@
 .activa p{margin:0;max-width:30ch;font-size:.9375rem;color:#E4D2B2}
 /* Botó de la capçalera que obre el quadern a Claude per afegir-hi o canviar-hi puros. */
 .cap #app-a-claude{text-decoration:none}
+/* Al mòbil, el botó es queda a la capçalera, sota el títol (no flotant). */
+@media (max-width:640px){.cap #app-a-claude{position:static;min-height:44px;padding:.55em 1.1em;font-size:.9375rem;border-radius:4px}}
