@@ -2,7 +2,7 @@
    - _blob/ID: llegeix fotos/ID.enc (de la memòria cau si ja hi és: una foto no canvia mai)
      i la desxifra amb la clau que l'app ha desat en aquest mòbil.
    - La resta (la pàgina i dades.enc): primer el servidor, i si no hi ha connexió, l'última còpia. */
-const C = 'puros-v2';
+const C = 'puros-v3';
 const CORE = ['./', 'app.js', 'app.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png', 'apple-touch-icon.png', 'tex/cedre.webp', 'tex/caoba.webp', 'tex/cuir.webp',
   'tex/feltre.webp', 'tex/filigrana.webp', 'tex/paper-clar.webp', 'tex/paper-fosc.webp'];

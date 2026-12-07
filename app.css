@@ -9,3 +9,5 @@
   background:linear-gradient(176deg,#F8E6AC 6%,#DDB868 36%,#B08433 58%,#EBD18C 80%,#C59C46 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .activa h2 em{font-style:italic;font-weight:400}
 .activa p{margin:0;max-width:30ch;font-size:.9375rem;color:#E4D2B2}
+/* Botó de la capçalera que obre el quadern a Claude per afegir-hi o canviar-hi puros. */
+.cap #app-a-claude{text-decoration:none}

@@ -204,6 +204,10 @@ CAPCALERA_APP = """<link rel="manifest" href="manifest.webmanifest">
 <script src="app.js"></script>
 """
 PEU_APP = '<p class="sinc" id="app-sinc" hidden></p>\n  </footer>'
+URL_QUADERN = "https://claude.ai/artifact/MHJzNQqB21rUzAkGmrZXgi"
+BOTO_CLAUDE = ('    <a class="btn principal" id="app-a-claude" href="' + URL_QUADERN + '" target="_blank" rel="noopener">\n'
+               '      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>\n'
+               '      Actualitza a Claude\n    </a>\n  </header>')
 
 
 def ordre_app(pagina, versio):
@@ -215,6 +219,7 @@ def ordre_app(pagina, versio):
         ("  potEscriure: true,\n", "  potEscriure: false,\n"),
         ("<head>\n", "<head>\n" + CAPCALERA_APP),
         ("  </footer>", PEU_APP),
+        ("  </header>", BOTO_CLAUDE),
     ]
     for vell, nou in canvis:
         if s.count(vell) != 1:
