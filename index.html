@@ -579,8 +579,6 @@ html{-webkit-tap-highlight-color:transparent}
           <div class="camp"><label for="f-forma">Forma</label>
             <select id="f-forma"><option value="">Sense especificar</option><option value="parejo">Parejo (recte)</option><option value="piramide">Piràmide o torpedo</option><option value="perfecto">Perfecto</option></select></div>
           <div class="camp casella"><input type="checkbox" id="f-premsat"><label for="f-premsat">Premsat (secció quadrada)</label></div>
-          <div class="camp"><label for="f-tall">Tall del cap</label>
-            <select id="f-tall"><option value="">Sense especificar</option><option value="tallat">Ja ve tallat</option><option value="tancat">Cal tallar-lo</option></select></div>
           <div class="camp"><label for="f-fortalesa">Fortalesa</label>
             <select id="f-fortalesa"><option value="">Sense especificar</option><option value="1">Suau</option><option value="2">Suau-mitjana</option><option value="3">Mitjana</option><option value="4">Mitjana-forta</option><option value="5">Forta</option></select></div>
           <div class="camp"><label for="f-durada">Durada aproximada (min)</label><input type="number" id="f-durada" min="1" max="600" step="5" inputmode="numeric"></div>
@@ -685,10 +683,9 @@ const FORTALESES = ["", "Suau", "Suau-mitjana", "Mitjana", "Mitjana-forta", "For
 const COLORS = ["", "Doble claro (candela)", "Claro", "Colorado claro", "Colorado", "Colorado maduro", "Maduro", "Oscuro"];
 const FORMES = { parejo: "Parejo (recte)", piramide: "Piràmide o torpedo (cap en punta)", perfecto: "Perfecto (dues puntes)" };
 const ELABORACIONS = { "ma-llarga": "Fet a mà, tripa llarga", "ma-curta": "Fet a mà, tripa curta", "ma": "Fet a mà", "maquina": "Mecanitzat" };
-const TALLS = { tallat: "Ja ve tallat", tancat: "Cal tallar-lo" };
 const SABORS = ["Fusta", "Cedre", "Cuir", "Terra", "Cafè", "Cacau", "Fruits secs", "Espècies", "Pebre", "Dolç", "Cremós", "Torrat", "Herbaci", "Floral", "Cítric"];
 // Claus que escriu el formulari; qualsevol altra clau d'una fitxa (p. ex. "fonts") es conserva en desar.
-const CLAUS = ["nom", "estat", "data", "valoracio", "notes", "sabors", "fotos", "marca", "vitola", "origen", "llargada", "cepo", "forma", "premsat", "tall", "colorCapa", "capa", "capot", "tripa", "fortalesa", "durada", "elaboracio", "creat", "modificat"];
+const CLAUS = ["nom", "estat", "data", "valoracio", "notes", "sabors", "fotos", "marca", "vitola", "origen", "llargada", "cepo", "forma", "premsat", "colorCapa", "capa", "capot", "tripa", "fortalesa", "durada", "elaboracio", "creat", "modificat"];
 const MAX_FOTOS = 4;
 
 /* ---------- estat ---------- */
@@ -758,7 +755,7 @@ function normalitza(id, d) {
     fortalesa: enter(d.fortalesa, 0, 5),
     durada: rang(d.durada, 1, 600),
     elaboracio: te(ELABORACIONS, d.elaboracio) ? d.elaboracio : "",
-    tall: te(TALLS, d.tall) ? d.tall : "",
+    tall: d.tall === "tallat" ? "tallat" : "",  // dada antiga: només dona forma al cap del dibuix
     premsat: d.premsat === true,
     fonts: Array.isArray(d.fonts) ? d.fonts.filter(u => typeof u === "string" && /^https:\/\/[^\s<>"']{4,300}$/.test(u)).slice(0, 6) : [],
     creat: txt(d.creat, 40),
@@ -1056,7 +1053,6 @@ function fitxaTecnica(p) {
   const gruix = p.cepo ? fmt(p.cepo / 64 * 25.4) : "";
   fila("Mides", mides ? mides + (gruix ? (p.premsat ? " (uns " + gruix + " mm de gruix)" : " (Ø " + gruix + " mm)") : "") : "");
   fila("Forma", p.forma ? FORMES[p.forma] + (p.premsat ? ", premsat (secció quadrada)" : "") : p.premsat ? "Premsat (secció quadrada)" : "");
-  fila("Tall", p.tall ? TALLS[p.tall] : "");
   if (p.colorCapa || p.capa) {
     fila("Capa", h("span", { class: "color" },
       p.colorCapa ? h("i", { class: "c" + p.colorCapa, "aria-hidden": "true" }) : null,
@@ -1170,7 +1166,7 @@ function missatgeError(e, perDefecte) {
 /* ---------- formulari ---------- */
 const camp = id => $("#f-" + id);
 const valor = id => camp(id).value.trim();
-const CAMPS_TEXT = ["nom", "data", "notes", "marca", "vitola", "origen", "llargada", "cepo", "forma", "tall", "fortalesa", "durada", "elaboracio", "capa", "capot", "tripa"];
+const CAMPS_TEXT = ["nom", "data", "notes", "marca", "vitola", "origen", "llargada", "cepo", "forma", "fortalesa", "durada", "elaboracio", "capa", "capot", "tripa"];
 
 function estatForm(text, esError) {
   const el = $("#form-estat");
@@ -1266,7 +1262,7 @@ function obreForm(p, esborrany, araFumat) {
   camp("nom").value = p ? p.nom : "";
   camp("data").value = p ? p.data : avui();
   camp("notes").value = v.notes || "";
-  for (const k of ["marca", "vitola", "origen", "capa", "capot", "tripa", "forma", "elaboracio", "tall"]) camp(k).value = v[k] || "";
+  for (const k of ["marca", "vitola", "origen", "capa", "capot", "tripa", "forma", "elaboracio"]) camp(k).value = v[k] || "";
   for (const k of ["llargada", "cepo", "durada"]) camp(k).value = v[k] ? String(v[k]) : "";
   camp("fortalesa").value = v.fortalesa ? String(v.fortalesa) : "";
   camp("premsat").checked = !!v.premsat;
@@ -1398,7 +1394,6 @@ function dadesDoc() {
   rang("cepo", 10, 100);
   rang("durada", 1, 600);
   posa("forma", te(FORMES, valor("forma")) ? valor("forma") : "");
-  posa("tall", te(TALLS, valor("tall")) ? valor("tall") : "");
   if (camp("premsat").checked) d.premsat = true;
   posa("colorCapa", form.color);
   posa("fortalesa", clamp(Math.round(num(valor("fortalesa")) || 0), 0, 5));
@@ -1464,7 +1459,6 @@ function aplicaProposta(r) {
   numero("durada", r.durada_min, 5, 300);
   if (te(FORMES, r.forma) && !valor("forma")) { camp("forma").value = r.forma; omplerts++; }
   if (te(ELABORACIONS, r.elaboracio) && !valor("elaboracio")) { camp("elaboracio").value = r.elaboracio; omplerts++; }
-  if (te(TALLS, r.tall) && !valor("tall")) { camp("tall").value = r.tall; omplerts++; }
   if (r.premsat === true && !camp("premsat").checked) { camp("premsat").checked = true; omplerts++; }
   const fo = num(r.fortalesa);
   if (fo != null && fo >= 1 && fo <= 5 && !valor("fortalesa")) { camp("fortalesa").value = String(Math.round(fo)); omplerts++; }
@@ -1512,7 +1506,6 @@ async function ompleAmbClaude() {
       ' "fortalesa": enter de l\'1 al 5 o null (1 suau, 3 mitjana, 5 forta),',
       ' "durada_min": nombre o null (durada aproximada de la fumada),',
       ' "premsat": true | false | null (true si és de secció quadrada, «box-pressed»),',
-      ' "tall": "tallat" | "tancat" | null ("tallat" si ja ve tallat de fàbrica, "tancat" si cal tallar-ne el cap),',
       ' "elaboracio": "ma-llarga" | "ma-curta" | "ma" | "maquina" | null ("ma" = fet a mà sense saber si la tripa és llarga o curta),',
       ' "nota": text (una frase curta en català: en què t\'has basat i com n\'estàs de segur)}',
     ].join("\n");
