@@ -536,10 +536,6 @@ html{-webkit-tap-highlight-color:transparent}
           <label for="f-nom">Nom del puro</label>
           <input type="text" id="f-nom" maxlength="120" autocomplete="off" placeholder="p. ex. Montecristo No. 4">
         </div>
-        <div class="camps">
-          <div class="camp"><label for="f-preu">Preu pagat (€)</label><input type="number" id="f-preu" min="0" max="100000" step="0.01" inputmode="decimal"></div>
-          <div class="camp"><label for="f-unitats">Puros per aquest preu</label><input type="number" id="f-unitats" min="1" max="500" step="1" inputmode="numeric" placeholder="1"></div>
-        </div>
       </fieldset>
 
       <fieldset class="bloc">
@@ -666,7 +662,6 @@ const txt = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const te = (obj, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(obj, k);
 const nf1 = new Intl.NumberFormat("ca-ES", { maximumFractionDigits: 1 });
 const fmt = n => nf1.format(n);
-const eur = new Intl.NumberFormat("ca-ES", { style: "currency", currency: "EUR" });
 const r2 = n => Math.round(n * 100) / 100;
 const neta = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const mogut = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -693,7 +688,7 @@ const ELABORACIONS = { "ma-llarga": "Fet a mà, tripa llarga", "ma-curta": "Fet 
 const TALLS = { tallat: "Ja ve tallat", tancat: "Cal tallar-lo" };
 const SABORS = ["Fusta", "Cedre", "Cuir", "Terra", "Cafè", "Cacau", "Fruits secs", "Espècies", "Pebre", "Dolç", "Cremós", "Torrat", "Herbaci", "Floral", "Cítric"];
 // Claus que escriu el formulari; qualsevol altra clau d'una fitxa (p. ex. "fonts") es conserva en desar.
-const CLAUS = ["nom", "estat", "data", "valoracio", "notes", "sabors", "fotos", "preu", "unitats", "marca", "vitola", "origen", "llargada", "cepo", "forma", "premsat", "tall", "colorCapa", "capa", "capot", "tripa", "fortalesa", "durada", "elaboracio", "creat", "modificat"];
+const CLAUS = ["nom", "estat", "data", "valoracio", "notes", "sabors", "fotos", "marca", "vitola", "origen", "llargada", "cepo", "forma", "premsat", "tall", "colorCapa", "capa", "capot", "tripa", "fortalesa", "durada", "elaboracio", "creat", "modificat"];
 const MAX_FOTOS = 4;
 
 /* ---------- estat ---------- */
@@ -763,8 +758,6 @@ function normalitza(id, d) {
     fortalesa: enter(d.fortalesa, 0, 5),
     durada: rang(d.durada, 1, 600),
     elaboracio: te(ELABORACIONS, d.elaboracio) ? d.elaboracio : "",
-    preu: (() => { const n = num(d.preu); return n != null && n > 0 && n <= 100000 ? Math.round(n * 100) / 100 : null; })(),
-    unitats: rang(d.unitats, 1, 500),
     tall: te(TALLS, d.tall) ? d.tall : "",
     premsat: d.premsat === true,
     fonts: Array.isArray(d.fonts) ? d.fonts.filter(u => typeof u === "string" && /^https:\/\/[^\s<>"']{4,300}$/.test(u)).slice(0, 6) : [],
@@ -894,12 +887,6 @@ function muntaAlcat(caixa, p) {
 }
 
 /* ---------- peces petites ---------- */
-function textPreu(p) {
-  if (!p.preu) return "";
-  const n = p.unitats || 1;
-  return n > 1 ? eur.format(p.preu) + " els " + n + " · " + eur.format(p.preu / n) + " per puro" : eur.format(p.preu) + " per puro";
-}
-const preuUnitari = p => (p.preu ? eur.format(p.preu / (p.unitats || 1)) + "/puro" : "");
 function domini(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
 }
@@ -973,10 +960,9 @@ function fitxa(p) {
       meta ? h("p", { class: "meta", text: meta }) : null,
       h("h3", null, h("button", { type: "button", class: "obre", text: p.nom, onclick: () => obreDetall(p.id) })),
       foto && g ? silueta(p, g) : null,
-      mides || p.fortalesa || p.preu ? h("p", { class: "dades" },
+      mides || p.fortalesa ? h("p", { class: "dades" },
         mides ? h("span", { text: mides }) : null,
-        p.fortalesa ? forca(p.fortalesa) : null,
-        p.preu ? h("span", { text: preuUnitari(p) }) : null) : null,
+        p.fortalesa ? forca(p.fortalesa) : null) : null,
       fumat && p.notes ? h("p", { class: "extracte", text: p.notes }) : null,
       fumat && p.data ? h("p", { class: "data" }, h("span", { class: "segell", text: dataCurta(p.data) })) : null));
 }
@@ -1081,7 +1067,6 @@ function fitxaTecnica(p) {
   fila("Fortalesa", p.fortalesa ? forca(p.fortalesa) : null);
   fila("Durada", p.durada ? "uns " + p.durada + " min" : "");
   fila("Elaboració", p.elaboracio ? ELABORACIONS[p.elaboracio] : "");
-  fila("Preu", textPreu(p));
   const bloc = h("section", { class: "det-bloc" }, h("h3", { text: "Fitxa tècnica" }));
   if (geometria(p)) bloc.append(h("div", { class: "alcat-marc mil" }, h("div", { class: "alcat-caixa", id: "det-alcat" })));
   if (files.length) bloc.append(h("dl", { class: "taula" }, files));
@@ -1126,10 +1111,9 @@ function pintaDetall(forcat) {
     galeria(p),
     h("div", { class: "det-cap" },
       h("h2", { id: "det-titol", text: p.nom }),
-      pendent || p.data || p.preu ? h("div", { class: "det-meta" },
+      pendent || p.data ? h("div", { class: "det-meta" },
         pendent ? h("span", { class: "estat-xip", text: "Per fumar" }) : null,
-        !pendent && p.data ? h("span", { class: "segell", text: dataCurta(p.data) }) : null,
-        p.preu ? h("span", { text: preuUnitari(p) }) : null) : null),
+        !pendent && p.data ? h("span", { class: "segell", text: dataCurta(p.data) }) : null) : null),
     pendent && estat.potEscriure ? h("div", { class: "det-accio" },
       h("p", { text: "Encara no l'has fumat. Quan ho facis, anota-hi què t'ha semblat." }),
       h("button", { type: "button", class: "btn principal", text: "Ja l'he fumat", onclick: () => {
@@ -1186,7 +1170,7 @@ function missatgeError(e, perDefecte) {
 /* ---------- formulari ---------- */
 const camp = id => $("#f-" + id);
 const valor = id => camp(id).value.trim();
-const CAMPS_TEXT = ["nom", "data", "notes", "preu", "unitats", "marca", "vitola", "origen", "llargada", "cepo", "forma", "tall", "fortalesa", "durada", "elaboracio", "capa", "capot", "tripa"];
+const CAMPS_TEXT = ["nom", "data", "notes", "marca", "vitola", "origen", "llargada", "cepo", "forma", "tall", "fortalesa", "durada", "elaboracio", "capa", "capot", "tripa"];
 
 function estatForm(text, esError) {
   const el = $("#form-estat");
@@ -1283,7 +1267,7 @@ function obreForm(p, esborrany, araFumat) {
   camp("data").value = p ? p.data : avui();
   camp("notes").value = v.notes || "";
   for (const k of ["marca", "vitola", "origen", "capa", "capot", "tripa", "forma", "elaboracio", "tall"]) camp(k).value = v[k] || "";
-  for (const k of ["llargada", "cepo", "durada", "preu", "unitats"]) camp(k).value = v[k] ? String(v[k]) : "";
+  for (const k of ["llargada", "cepo", "durada"]) camp(k).value = v[k] ? String(v[k]) : "";
   camp("fortalesa").value = v.fortalesa ? String(v.fortalesa) : "";
   camp("premsat").checked = !!v.premsat;
   if (araFumat) {
@@ -1406,12 +1390,6 @@ function dadesDoc() {
   d.estat = pendent ? "pendent" : "fumat";
   posa("data", !pendent && DATA_ISO.test(valor("data")) ? valor("data") : "");
   posa("notes", valor("notes").slice(0, 4000));
-  const preu = num(valor("preu"));
-  if (preu != null && preu > 0) {
-    posa("preu", Math.min(100000, Math.round(preu * 100) / 100));
-    const unitats = num(valor("unitats"));
-    if (unitats != null && unitats > 1) posa("unitats", clamp(Math.round(unitats), 1, 500));
-  }
   posa("sabors", [...form.sabors]);
   posa("fotos", form.fotos.map(f => f.id).filter(Boolean));
   for (const k of ["marca", "vitola", "origen", "capa", "capot", "tripa"]) posa(k, valor(k));
